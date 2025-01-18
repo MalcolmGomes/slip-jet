@@ -16,11 +16,17 @@ JetStream API.
 --------
 Notes
 
-- connect
- - test use cases (start with connection)
-  - with token ??
-  - nkeys
+- connect tests
+ - set up accounts
   - start server with multiple accounts
+   - might need to set no_auth_user
+ - test cases
+  - token
+  - plain (user & password)
+  - bcrypted username/password
+  - TLS cert
+  - nkey
+  - jwt
 
 
 - should managers be included in the objects so the api is more friendly?

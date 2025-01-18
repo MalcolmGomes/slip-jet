@@ -49,8 +49,9 @@ func wrapRun(m *testing.M) (status int) {
 //  create users
 
 func startJetStreamServer() (jss *server.Server, ju string) {
-	// acct := server.NewAccount("test")
-	// acct.AddStreamExport("test.>", nil)
+	acct := server.NewAccount("plain")
+	_ = acct.AddStreamExport("plain.>", nil)
+	fmt.Printf("*** enable: %s\n", acct.EnableJetStream(map[string]server.JetStreamAccountLimits{}))
 	var (
 		err     error
 		options = server.Options{
@@ -61,8 +62,9 @@ func startJetStreamServer() (jss *server.Server, ju string) {
 			Users: []*server.User{
 				// {Username: "u1", Password: "password", Account: acct},
 				{Username: "u1", Password: "password"},
+				{Username: "u2", Account: acct},
 			},
-			// Accounts:  []*server.Account{acct},
+			Accounts:  []*server.Account{acct},
 			JetStream: true,
 			StoreDir:  "nats-store",
 		}
@@ -71,8 +73,12 @@ func startJetStreamServer() (jss *server.Server, ju string) {
 	if jss, err = server.NewServer(&options); err != nil {
 		panic(err)
 	}
+	a, x := jss.LookupOrRegisterAccount("plain")
+	fmt.Printf("*** register %v new? %t\n", a, x)
 	jss.Start()
 	ju = jss.ClientURL()
+	err = acct.EnableJetStream(map[string]server.JetStreamAccountLimits{})
+	fmt.Printf("*** %s - enabled? %t\n", err, acct.JetStreamEnabled())
 
 	if !jss.ReadyForConnections(time.Second * 5) {
 		panic(fmt.Sprintf("failed to connect to JetStream server on %s", ju))
